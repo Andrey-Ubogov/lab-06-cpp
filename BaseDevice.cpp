@@ -78,3 +78,7 @@ void BaseDevice::TurnOn() {
 void BaseDevice::TurnOff() { m_isOn = false; std::cout << "  Устройство '" << m_name << "' выключено." << std::endl; }
 void BaseDevice::Break() { m_isBroken = true; m_isOn = false; std::cout << "  Устройство '" << m_name << "' сломалось!" << std::endl; }
 void BaseDevice::Repair() { m_isBroken = false; std::cout << "  Устройство '" << m_name << "' отремонтировано." << std::endl; }
+
+std::ostream& operator<<(std::ostream& out, const BaseDevice& device) {
+    return out << device.Describe();
+}

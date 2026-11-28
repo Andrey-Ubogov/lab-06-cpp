@@ -44,6 +44,9 @@
     <ClInclude Include="device.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="DeviceSearch.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="Exceptions.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -56,6 +59,12 @@
     <ClInclude Include="IHeatingMode.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="NetworkGroup.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="PowerMath.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="room.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -66,6 +75,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="SmartThermostat.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Watts.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

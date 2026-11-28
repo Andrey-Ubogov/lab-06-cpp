@@ -20,7 +20,7 @@
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>17.0</VCProjectVersion>
-    <ProjectGuid>{4A51E072-C2D9-0679-934F-DE981A63A1AD}</ProjectGuid>
+    <ProjectGuid>{9CC85A7A-24F3-E334-680C-A366DB0A1267}</ProjectGuid>
     <Keyword>Win32Proj</Keyword>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
@@ -88,7 +88,7 @@
     <ClCompile>
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <WarningLevel>Level3</WarningLevel>
-      <LanguageStandard>stdcpp17</LanguageStandard>
+      <LanguageStandard>stdcpp20</LanguageStandard>
     </ClCompile>
     <Link>
       <GenerateDebugInformation>true</GenerateDebugInformation>
@@ -131,14 +131,18 @@
   <ItemGroup>
     <ClInclude Include="BaseDevice.hpp" />
     <ClInclude Include="device.hpp" />
+    <ClInclude Include="DeviceSearch.hpp" />
     <ClInclude Include="Exceptions.hpp" />
     <ClInclude Include="HeatingModes.hpp" />
     <ClInclude Include="IConnectable.hpp" />
     <ClInclude Include="IHeatingMode.hpp" />
+    <ClInclude Include="NetworkGroup.hpp" />
+    <ClInclude Include="PowerMath.hpp" />
     <ClInclude Include="room.hpp" />
     <ClInclude Include="scenario.hpp" />
     <ClInclude Include="SmartLamp.hpp" />
     <ClInclude Include="SmartThermostat.hpp" />
+    <ClInclude Include="Watts.hpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

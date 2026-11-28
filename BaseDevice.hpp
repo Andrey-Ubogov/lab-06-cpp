@@ -45,3 +45,5 @@ private:
     int m_powerConsumption;
     std::shared_ptr<std::string> m_roomName;
 };
+
+std::ostream& operator<<(std::ostream& out, const BaseDevice& device);
