@@ -102,6 +102,10 @@ int main() {
 
     // 6. Алгоритмы (ЛР 7)
     std::cout << "\n--- 6. Алгоритмы (ЛР 7) ---\n";
+
+    devices[0]->TurnOn();
+    devices[1]->TurnOn();
+
     if (auto* p = FindFirstOverPower(devices, 11))
         std::cout << "Первое >11 Вт: " << p->GetName() << "\n";
     std::cout << "Самое мощное: " << MostPowerful(devices)->GetName() << "\n";
@@ -114,12 +118,18 @@ int main() {
     std::cout << "Включённые устройства (ленивый views):\n";
     for (auto name : onNames) std::cout << "  " << name << "\n";
 
+    auto onDevices = CollectOnDevices(devices);
+    std::cout << "Включённых устройств (copy_if/views): " << onDevices.size() << "\n";
+    for (const auto* d : onDevices) std::cout << "  " << d->GetName() << "\n";
+
+    devices[2]->Break();          // сломать третье
+
     std::cout << "Есть сломанные? " << std::boolalpha << HasBroken(devices) << "\n";
     RemoveBroken(devices);
     std::cout << "После удаления сломанных: " << devices.size() << " устройств\n";
 
     auto powers = CollectPowers(devices);
-    std::cout << "Сумма мощностей (через transform + span): "
+    std::cout << "Сумма мощностей (через transform): "
         << TotalPower(powers) << "\n";
 
     // 7. std::variant
@@ -134,9 +144,9 @@ int main() {
     // 8. std::function в поле
     std::cout << "\n--- 8. std::function в поле ---\n";
     FineCalculator calc{ [](int days) { return Watts{ 10 } *days; } };
-    std::cout << "Штраф (10 руб/день, 12 дней): " << calc.FineFor(12) << "\n";
+    std::cout << "Штраф (10 ед/день, 12 дней): " << calc.FineFor(12) << "\n";
     calc.SetPolicy([](int days) { return Watts{ 5 } *days; });
-    std::cout << "Штраф (5 руб/день, 12 дней): " << calc.FineFor(12) << "\n";
+    std::cout << "Штраф (5 ед/день, 12 дней): " << calc.FineFor(12) << "\n";
 
     // 9. Захват по значению и по ссылке
     std::cout << "\n--- 9. Захват переменных ---\n";
@@ -164,12 +174,12 @@ int main() {
     std::cout << "Тариф (array): " << TotalPower(tariff) << "\n";
 
     // vector мощностей, полученный через transform (см. блок 6)
-    const std::vector<Watts> powers = CollectPowers(devices);
-    std::cout << "Все мощности (vector): " << TotalPower(powers) << "\n";
+    const std::vector<Watts> allPowers = CollectPowers(devices);
+    std::cout << "Все мощности (vector): " << TotalPower(allPowers) << "\n";
 
     // span на первые 2 элемента вектора — без копирования
     std::cout << "Первые 2 мощности: "
-        << TotalPower(std::span{ powers }.first(2)) << "\n";
+        << TotalPower(std::span{ allPowers }.first(2)) << "\n";
 
     std::cout << "\n========== КОНЕЦ ==========" << std::endl;
     return 0;

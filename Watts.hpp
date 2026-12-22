@@ -59,11 +59,12 @@ public:
     {
         return out << power.m_value << " Вт";
     }
-
-    inline Watts TotalPower(std::span<const Watts> amounts)
-    {
-        Watts sum{};
-        for (const Watts w : amounts) sum += w;
-        return sum;
-    }
 };
+
+// свободная функция: сумма мощностей из любого непрерывного диапазона
+inline Watts TotalPower(std::span<const Watts> amounts)
+{
+    Watts sum{};
+    for (const Watts w : amounts) sum += w;
+    return sum;
+}

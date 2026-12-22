@@ -2,7 +2,7 @@
 #include <algorithm>
 #include <ranges>
 #include <vector>
-#include <string>
+#include <string_view>
 #include <memory>
 #include "BaseDevice.hpp"
 #include "Watts.hpp"
@@ -34,12 +34,15 @@ inline const BaseDevice* MostPowerful(const DeviceList& devices)
     return it != devices.end() ? it->get() : nullptr;
 }
 
-// copy_if: подборка включЄнных устройств (без владени€ Ч сырые указатели)
+// через transform + erase(nullptr): подборка включЄнных устройств 
 inline std::vector<const BaseDevice*> CollectOnDevices(const DeviceList& devices)
 {
     std::vector<const BaseDevice*> result;
-    std::ranges::copy_if(devices, std::back_inserter(result),
-        [](const auto& d) { return d->GetIsOn(); });
+    std::ranges::transform(devices, std::back_inserter(result),
+        [](const auto& d) -> const BaseDevice* {
+            return d->GetIsOn() ? d.get() : nullptr;
+        });
+    std::erase(result, nullptr);   // убрать nullptr
     return result;
 }
 
