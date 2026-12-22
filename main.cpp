@@ -4,6 +4,7 @@
 #include <Windows.h>
 #include <span>
 #include <array>
+#include <map>
 
 #include "BaseDevice.hpp"
 #include "SmartLamp.hpp"
@@ -119,7 +120,7 @@ int main() {
     for (auto name : onNames) std::cout << "  " << name << "\n";
 
     auto onDevices = CollectOnDevices(devices);
-    std::cout << "Включённых устройств (copy_if/views): " << onDevices.size() << "\n";
+    std::cout << "Включённых устройств (transfer): " << onDevices.size() << "\n";
     for (const auto* d : onDevices) std::cout << "  " << d->GetName() << "\n";
 
     devices[2]->Break();          // сломать третье
@@ -180,6 +181,24 @@ int main() {
     // span на первые 2 элемента вектора — без копирования
     std::cout << "Первые 2 мощности: "
         << TotalPower(std::span{ allPowers }.first(2)) << "\n";
+
+    // блок 12. std::list — очередь на обслуживание
+    std::cout << "\n--- 12. std::list ---\n";
+    std::list<std::string> serviceQueue{ "Лампа в коридоре", "Термостат кухни", "Лампа на кухне" };
+    serviceQueue.push_back("Новое устройство");
+    serviceQueue.insert(std::next(serviceQueue.begin()), "Срочное устройство");
+    for (const auto& name : serviceQueue) std::cout << "  " << name << "\n";
+    std::erase(serviceQueue, "Термостат кухни");
+    std::cout << "Осталось в очереди: " << serviceQueue.size() << "\n";
+
+    // блок 13. std::map — потребление по имени устройства
+    std::cout << "\n--- 13. std::map ---\n";
+    std::map<std::string, Watts> powerByName;
+    for (const auto& d : devices)
+        powerByName[d->GetName()] += Watts{ d->GetPower() };
+    for (const auto& [name, power] : powerByName)
+        std::cout << "  " << name << ": " << power << "\n";
+    std::cout << "Есть 'Термостат кухни'? " << powerByName.contains("Термостат кухни") << "\n";
 
     std::cout << "\n========== КОНЕЦ ==========" << std::endl;
     return 0;
