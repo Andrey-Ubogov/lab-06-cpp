@@ -131,12 +131,16 @@
   <ItemGroup>
     <ClInclude Include="BaseDevice.hpp" />
     <ClInclude Include="device.hpp" />
+    <ClInclude Include="DeviceAlgorithms.hpp" />
+    <ClInclude Include="DeviceRegistry.hpp" />
     <ClInclude Include="DeviceSearch.hpp" />
     <ClInclude Include="Exceptions.hpp" />
+    <ClInclude Include="FineCalculator.hpp" />
     <ClInclude Include="HeatingModes.hpp" />
     <ClInclude Include="IConnectable.hpp" />
     <ClInclude Include="IHeatingMode.hpp" />
     <ClInclude Include="NetworkGroup.hpp" />
+    <ClInclude Include="Payment.hpp" />
     <ClInclude Include="PowerMath.hpp" />
     <ClInclude Include="room.hpp" />
     <ClInclude Include="scenario.hpp" />

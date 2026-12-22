@@ -1,6 +1,7 @@
 ﻿#pragma once
 #include <compare>
 #include <iostream>
+#include <span>
 
 // Мощность в ваттах. Значимый класс: ведёт себя как число (складывается,
 // умножается, сравнивается), поэтому для него есть арифметические операторы.
@@ -59,3 +60,11 @@ public:
         return out << power.m_value << " Вт";
     }
 };
+
+// свободная функция: сумма мощностей из любого непрерывного диапазона
+inline Watts TotalPower(std::span<const Watts> amounts)
+{
+    Watts sum{};
+    for (const Watts w : amounts) sum += w;
+    return sum;
+}

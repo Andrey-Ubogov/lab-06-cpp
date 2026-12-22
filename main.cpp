@@ -2,6 +2,9 @@
 #include <memory>
 #include <string>
 #include <Windows.h>
+#include <span>
+#include <array>
+#include <map>
 
 #include "BaseDevice.hpp"
 #include "SmartLamp.hpp"
@@ -13,6 +16,11 @@
 #include "DeviceSearch.hpp"
 #include "PowerMath.hpp"
 #include "NetworkGroup.hpp"
+
+#include "DeviceAlgorithms.hpp"
+#include "Payment.hpp"
+#include "FineCalculator.hpp"
+#include "DeviceRegistry.hpp"
 
 int main() {
     SetConsoleOutputCP(CP_UTF8);
@@ -92,6 +100,105 @@ int main() {
     // Не компилируются:
     // lamps.TakeAll(network);                    // в сети могут быть не только лампы
     // NetworkGroup<SmartThermostat> bad{ "x" };  // термостат не умеет Wi-Fi
+
+    // 6. Алгоритмы (ЛР 7)
+    std::cout << "\n--- 6. Алгоритмы (ЛР 7) ---\n";
+
+    devices[0]->TurnOn();
+    devices[1]->TurnOn();
+
+    if (auto* p = FindFirstOverPower(devices, 11))
+        std::cout << "Первое >11 Вт: " << p->GetName() << "\n";
+    std::cout << "Самое мощное: " << MostPowerful(devices)->GetName() << "\n";
+
+    SortByPowerDesc(devices);
+    std::cout << "После сортировки по мощности (убыв.):\n";
+    for (const auto& d : devices) std::cout << "  " << d->GetName() << " (" << d->GetPower() << " Вт)\n";
+
+    auto onNames = OnDeviceNames(devices);   // views — лениво
+    std::cout << "Включённые устройства (ленивый views):\n";
+    for (auto name : onNames) std::cout << "  " << name << "\n";
+
+    auto onDevices = CollectOnDevices(devices);
+    std::cout << "Включённых устройств (transfer): " << onDevices.size() << "\n";
+    for (const auto* d : onDevices) std::cout << "  " << d->GetName() << "\n";
+
+    devices[2]->Break();          // сломать третье
+
+    std::cout << "Есть сломанные? " << std::boolalpha << HasBroken(devices) << "\n";
+    RemoveBroken(devices);
+    std::cout << "После удаления сломанных: " << devices.size() << " устройств\n";
+
+    auto powers = CollectPowers(devices);
+    std::cout << "Сумма мощностей (через transform): "
+        << TotalPower(powers) << "\n";
+
+    // 7. std::variant
+    std::cout << "\n--- 7. std::variant ---\n";
+    std::vector<Payment> payments{
+        CashPayment{ Watts{ 120 } },
+        CardPayment{ Watts{ 400 }, "4421" },
+        DebtWaiver{ "сотрудник" },
+    };
+    for (const auto& p : payments) ProcessPayment(p);
+
+    // 8. std::function в поле
+    std::cout << "\n--- 8. std::function в поле ---\n";
+    FineCalculator calc{ [](int days) { return Watts{ 10 } *days; } };
+    std::cout << "Штраф (10 ед/день, 12 дней): " << calc.FineFor(12) << "\n";
+    calc.SetPolicy([](int days) { return Watts{ 5 } *days; });
+    std::cout << "Штраф (5 ед/день, 12 дней): " << calc.FineFor(12) << "\n";
+
+    // 9. Захват по значению и по ссылке
+    std::cout << "\n--- 9. Захват переменных ---\n";
+    int limit = 10;
+    auto byValue = [limit](int power) { return power > limit; };
+    auto byRef = [&limit](int power) { return power > limit; };
+    limit = 30;
+    std::cout << "byValue(25) = " << byValue(25) << " (limit был 10)\n";
+    std::cout << "byRef(25)   = " << byRef(25) << " (limit стал 30)\n";
+
+    // 10. [this] в методе класса
+    std::cout << "\n--- 10. Захват [this] ---\n";
+    DeviceRegistry reg;
+    reg.Add(std::make_unique<SmartLamp>("Лампа рег.", 10, room));
+    reg.Add(std::make_unique<SmartThermostat>("Термостат рег.", 15, room, std::make_unique<ComfortMode>()));
+    std::cout << "Мощных (>20) при пороге 20: " << reg.CountPowerful() << "\n";
+    reg.SetPowerLimit(12);
+    std::cout << "Мощных (>12) при пороге 12: " << reg.CountPowerful() << "\n";
+
+    // 11. std::span: одна функция для array, vector и их части ---
+    std::cout << "\n--- 11. std::span ---\n";
+
+    // array фиксированного размера — тариф по категориям
+    const std::array<Watts, 3> tariff{ Watts{10}, Watts{15}, Watts{20} };
+    std::cout << "Тариф (array): " << TotalPower(tariff) << "\n";
+
+    // vector мощностей, полученный через transform (см. блок 6)
+    const std::vector<Watts> allPowers = CollectPowers(devices);
+    std::cout << "Все мощности (vector): " << TotalPower(allPowers) << "\n";
+
+    // span на первые 2 элемента вектора — без копирования
+    std::cout << "Первые 2 мощности: "
+        << TotalPower(std::span{ allPowers }.first(2)) << "\n";
+
+    // блок 12. std::list — очередь на обслуживание
+    std::cout << "\n--- 12. std::list ---\n";
+    std::list<std::string> serviceQueue{ "Лампа в коридоре", "Термостат кухни", "Лампа на кухне" };
+    serviceQueue.push_back("Новое устройство");
+    serviceQueue.insert(std::next(serviceQueue.begin()), "Срочное устройство");
+    for (const auto& name : serviceQueue) std::cout << "  " << name << "\n";
+    std::erase(serviceQueue, "Термостат кухни");
+    std::cout << "Осталось в очереди: " << serviceQueue.size() << "\n";
+
+    // блок 13. std::map — потребление по имени устройства
+    std::cout << "\n--- 13. std::map ---\n";
+    std::map<std::string, Watts> powerByName;
+    for (const auto& d : devices)
+        powerByName[d->GetName()] += Watts{ d->GetPower() };
+    for (const auto& [name, power] : powerByName)
+        std::cout << "  " << name << ": " << power << "\n";
+    std::cout << "Есть 'Термостат кухни'? " << powerByName.contains("Термостат кухни") << "\n";
 
     std::cout << "\n========== КОНЕЦ ==========" << std::endl;
     return 0;
